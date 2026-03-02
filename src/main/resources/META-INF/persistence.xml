@@ -10,7 +10,7 @@
         <class>com.taller.satee_backend.model.Repuesto</class>
 
         <properties>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://dpg-d6ii1ds50q8c73b5gtfg-a.oregon-postgres.render.com/satee_db?sslmode=require"/>
+            <property name="jakarta.persistence.jdbc.url" value="postgresql://satee_db_user:SXzoI9Cm2zAKZRDsiFNjOLnoNsVpbtjD@dpg-d6ii1ds50q8c73b5gtfg-a/satee_db"/>
 
             <property name="jakarta.persistence.jdbc.user" value="satee_db_user"/>
 
