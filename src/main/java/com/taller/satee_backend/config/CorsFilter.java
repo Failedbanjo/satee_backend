@@ -2,7 +2,6 @@
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
  * descripción: Filtro global para habilitar CORS (Cross-Origin Resource Sharing).
- * Corregido para la nueva URL de producción en Render.
  */
 package com.taller.satee_backend.config;
 
