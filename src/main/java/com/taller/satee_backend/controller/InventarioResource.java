@@ -1,14 +1,14 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 27/02/2026
+ * fecha: 02/03/2026
  * descripción: Endpoint REST para la gestión de la bodega del taller.
  * Expone métodos para agregar repuestos (calculando márgenes automáticamente)
- * y listar o eliminar el stock actual.
  */
 package com.taller.satee_backend.controller;
 
 import com.taller.satee_backend.dao.RepuestoDAO;
 import com.taller.satee_backend.model.Repuesto;
+import jakarta.inject.Inject; // <-- IMPORTACIÓN PARA CDI
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -18,7 +18,8 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class InventarioResource {
 
-    private RepuestoDAO dao = new RepuestoDAO();
+    @Inject
+    private RepuestoDAO dao;
 
     @GET
     public Response obtenerInventario() {

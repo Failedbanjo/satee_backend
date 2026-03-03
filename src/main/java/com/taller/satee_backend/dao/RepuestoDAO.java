@@ -1,40 +1,38 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 27/02/2026
- * descripción: DAO optimizado con JPAUtil para el manejo del inventario.
- * Gestiona la persistencia de los repuestos de forma transaccional.
+ * fecha: 02/03/2026
+ * descripción: DAO para el manejo del inventario (Repuestos).
+ * Gestiona la persistencia de forma transaccional mediante el contenedor.
  */
 package com.taller.satee_backend.dao;
 
 import com.taller.satee_backend.model.Repuesto;
-import com.taller.satee_backend.util.JPAUtil;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
+@RequestScoped
 public class RepuestoDAO {
+
+    @PersistenceContext(unitName = "TallerPU")
+    private EntityManager em;
+
+    @Transactional
     public void guardar(Repuesto repuesto) {
-        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.persist(repuesto);
-            em.getTransaction().commit();
-        } finally { em.close(); }
+        em.persist(repuesto);
     }
 
     public List<Repuesto> obtenerTodos() {
-        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        try {
-            return em.createQuery("SELECT r FROM Repuesto r ORDER BY r.id DESC", Repuesto.class).getResultList();
-        } finally { em.close(); }
+        return em.createQuery("SELECT r FROM Repuesto r ORDER BY r.id DESC", Repuesto.class).getResultList();
     }
 
+    @Transactional // <-- Transacción automática para eliminar
     public void eliminar(int id) {
-        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        try {
-            em.getTransaction().begin();
-            Repuesto r = em.find(Repuesto.class, id);
-            if(r != null) em.remove(r);
-            em.getTransaction().commit();
-        } finally { em.close(); }
+        Repuesto r = em.find(Repuesto.class, id);
+        if (r != null) {
+            em.remove(r);
+        }
     }
 }

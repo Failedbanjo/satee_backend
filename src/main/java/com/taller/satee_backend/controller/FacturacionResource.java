@@ -1,13 +1,14 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 01/03/2026
- * descripción: Módulo de facturación con búsqueda global exclusiva para el Admin y envío de comprobantes por correo.
+ * fecha: 02/03/2026
+ * descripción: Módulo de facturación.
  */
 package com.taller.satee_backend.controller;
 
 import com.taller.satee_backend.dao.EquipoDAO;
 import com.taller.satee_backend.model.Equipo;
 import com.taller.satee_backend.util.EmailUtil;
+import jakarta.inject.Inject; // <-- IMPORTACIÓN PARA CDI
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -19,7 +20,8 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 public class FacturacionResource {
 
-    private EquipoDAO dao = new EquipoDAO();
+    @Inject
+    private EquipoDAO dao;
 
     @GET
     public Response listarEquiposListos(

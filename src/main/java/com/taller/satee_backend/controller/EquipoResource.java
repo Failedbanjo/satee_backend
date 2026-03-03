@@ -1,6 +1,6 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 01/03/2026
+ * fecha: 02/03/2026
  * descripción: Controlador REST completo para la gestión de equipos.
  * Incluye búsqueda por cédula, y soporte para vista Personal y Global.
  */
@@ -8,6 +8,7 @@ package com.taller.satee_backend.controller;
 
 import com.taller.satee_backend.dao.EquipoDAO;
 import com.taller.satee_backend.model.Equipo;
+import jakarta.inject.Inject; // <-- IMPORTACIÓN PARA CDI
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -18,7 +19,8 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 public class EquipoResource {
 
-    private EquipoDAO dao = new EquipoDAO();
+    @Inject
+    private EquipoDAO dao;
 
     @POST
     public Response registrarEquipo(Equipo nuevoEquipo) {
@@ -44,7 +46,7 @@ public class EquipoResource {
         try {
             List<Equipo> lista;
 
-            // Lógica de búsqueda calcada del ListarEquiposServlet original
+            // Lógica de búsqueda
             if (q != null && !q.trim().isEmpty()) {
                 if ("PROPIETARIO".equals(rol) && "personal".equals(modo)) {
                     lista = dao.buscarEquipos(q, "SOPORTE", tecnico);

@@ -1,6 +1,6 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 01/03/2026
+ * fecha: 02/03/2026
  * descripción: Endpoint REST para la gestión de empleados/usuarios y seguridad.
  */
 package com.taller.satee_backend.controller;
@@ -10,6 +10,7 @@ import com.taller.satee_backend.model.Usuario;
 import com.taller.satee_backend.util.EmailUtil;
 import com.taller.satee_backend.util.ValidadorCedula;
 import org.mindrot.jbcrypt.BCrypt;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -20,7 +21,8 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 public class UsuarioResource {
 
-    private UsuarioDAO dao = new UsuarioDAO();
+    @Inject
+    private UsuarioDAO dao;
 
     @GET
     public Response listarEmpleados() {
@@ -97,7 +99,7 @@ public class UsuarioResource {
         }
     }
 
-    // --- NUEVO MÉTODO: RECUPERACIÓN DE CONTRASEÑA ---
+    // RECUPERACIÓN DE CONTRASEÑA
     public static class CorreoRequest {
         public String correo;
     }
@@ -108,7 +110,6 @@ public class UsuarioResource {
         try {
             Usuario usuario = dao.buscarPorCorreo(req.correo);
 
-            // Fiel al original: mensaje de éxito siempre para no revelar correos existentes
             if (usuario != null) {
                 // 1. Generar clave temporal
                 String claveTemporal = java.util.UUID.randomUUID().toString().substring(0, 8);
