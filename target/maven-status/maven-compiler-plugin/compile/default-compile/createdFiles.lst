@@ -1,4 +1,5 @@
 com\taller\satee_backend\controller\AuthResource$PasswordReq.class
+com\taller\satee_backend\config\DatabaseConfig.class
 com\taller\satee_backend\util\EmailUtil.class
 com\taller\satee_backend\controller\FacturacionResource.class
 com\taller\satee_backend\dao\UsuarioDAO.class

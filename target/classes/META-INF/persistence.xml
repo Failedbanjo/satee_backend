@@ -3,17 +3,11 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
 
-    <persistence-unit name="TallerPU" transaction-type="RESOURCE_LOCAL">
+    <persistence-unit name="TallerPU" transaction-type="JTA">
 
-        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <jta-data-source>java:global/PostgresDS</jta-data-source>
 
         <properties>
-            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
-
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://dpg-d6ii1ds50q8c73b5gtfg-a:5432/satee_db"/>
-            <property name="jakarta.persistence.jdbc.user" value="satee_db_user"/>
-            <property name="jakarta.persistence.jdbc.password" value="SXzoI9Cm2zAKZRDsiFNjOLnoNsVpbtjD"/>
-
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
