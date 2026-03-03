@@ -1,9 +1,8 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 01/03/2026
+ * fecha: 03/03/2026
  * descripción: Filtro global para habilitar CORS (Cross-Origin Resource Sharing).
- * Permite de forma segura que la aplicación React (Frontend) consuma la API
- * interceptando las peticiones Preflight (OPTIONS).
+ * Corregido para la nueva URL de producción en Render.
  */
 package com.taller.satee_backend.config;
 
@@ -13,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-@WebFilter("/*") // Esto intercepta absolutamente todo en el servidor
+@WebFilter("/*")
 public class CorsFilter implements Filter {
 
     @Override
@@ -23,19 +22,23 @@ public class CorsFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) res;
         HttpServletRequest request = (HttpServletRequest) req;
 
-        // 1. Permitimos tu URL de Render específicamente
+        // 1. URL EXACTA
         response.setHeader("Access-Control-Allow-Origin", "https://satee-soporte-pcbt.onrender.com");
 
-        // 2. Cabeceras necesarias para que el navegador confíe en el servidor
+        // 2. Configuración de confianza y métodos
         response.setHeader("Access-Control-Allow-Credentials", "true");
         response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
-        response.setHeader("Access-Control-Allow-Headers", "origin, content-type, accept, authorization, x-requested-with");
+
+        // Agregamos 'X-Requested-With' y 'Authorization' explícitamente por si usas tokens en el futuro
+        response.setHeader("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, Authorization, X-Requested-With");
+
+        // 3. Tiempo de caché para la respuesta Preflight
         response.setHeader("Access-Control-Max-Age", "3600");
 
-        // 3. Manejo de peticiones Preflight (OPTIONS)
+        // 4. Manejo de peticiones Preflight (OPTIONS)
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            response.setStatus(HttpServletResponse.SC_OK);
-            return; // No seguimos con la cadena si es solo un chequeo de seguridad
+            response.setStatus(HttpServletResponse.SC_ACCEPTED); // SC_ACCEPTED (202) o SC_OK (200) funcionan bien
+            return;
         }
 
         chain.doFilter(req, res);
