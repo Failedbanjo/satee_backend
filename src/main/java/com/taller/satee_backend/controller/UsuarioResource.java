@@ -27,10 +27,14 @@ public class UsuarioResource {
     @GET
     public Response listarEmpleados() {
         try {
+            System.out.println("Arrancando listarEmpleados...");
             List<Usuario> lista = dao.obtenerTodos();
+            System.out.println("Exito! Usuarios encontrados: " + lista.size());
+
             return Response.ok(lista).build();
         } catch (Exception e) {
-            return Response.serverError().entity("{\"error\":\"Error al obtener empleados\"}").build();
+            e.printStackTrace();
+            return Response.serverError().entity("{\"error\":\"Error interno: " + e.getMessage() + "\"}").build();
         }
     }
 
