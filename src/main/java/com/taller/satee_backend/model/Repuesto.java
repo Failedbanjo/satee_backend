@@ -15,15 +15,24 @@ public class Repuesto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = false) private String nombreRepuesto;
-    @Column(nullable = false) private String proveedor;
+    @Column(name = "nombre_repuesto", nullable = false)
+    private String nombreRepuesto;
 
+    @Column(nullable = false)
+    private String proveedor;
+
+    @Column(name = "precio_proveedor")
     private double precioProveedor;
+
+    @Column(name = "precio_publico")
     private double precioPublico;
+
+    @Column(name = "margen_ganancia")
     private double margenGanancia;
 
     public Repuesto() {}
 
+    // Getters y Setters (sin cambios)
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getNombreRepuesto() { return nombreRepuesto; }

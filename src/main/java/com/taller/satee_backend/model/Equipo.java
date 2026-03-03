@@ -17,30 +17,26 @@ public class Equipo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = false) private String nombresCliente;
-    @Column(nullable = false) private String apellidosCliente;
-    @Column(nullable = false) private String cedulaCliente;
-    @Column(nullable = false) private String telefonoCliente;
+    @Column(name = "nombres_cliente", nullable = false) private String nombresCliente;
+    @Column(name = "apellidos_cliente", nullable = false) private String apellidosCliente;
+    @Column(name = "cedula_cliente", nullable = false) private String cedulaCliente;
+    @Column(name = "telefono_cliente", nullable = false) private String telefonoCliente;
 
-    @Column(nullable = false) private String tipoEquipo;
+    @Column(name = "tipo_equipo", nullable = false) private String tipoEquipo;
     @Column(nullable = false) private String marca;
     @Column(nullable = false) private String modelo;
     private String serie;
 
-    @Column(nullable = false, length = 500) private String problemaReportado;
-    @Column(length = 1000) private String descripcionReparacion;
+    @Column(name = "problema_reportado", nullable = false, length = 500) private String problemaReportado;
+    @Column(name = "descripcion_reparacion", length = 1000) private String descripcionReparacion;
 
-    private double costoAproximado;
+    @Column(name = "costo_aproximado") private double costoAproximado;
     private String estado;
-    private String tecnicoAsignado;
+    @Column(name = "tecnico_asignado") private String tecnicoAsignado;
 
     public Equipo() {}
 
-    public String getNombreCompletoCliente() {
-        return this.nombresCliente + " " + this.apellidosCliente;
-    }
-
-    // Getters y Setters
+    // Getters y Setters permanecen igual
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getNombresCliente() { return nombresCliente; }
