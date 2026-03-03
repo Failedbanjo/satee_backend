@@ -10,6 +10,7 @@ import com.taller.satee_backend.dao.UsuarioDAO;
 import com.taller.satee_backend.model.Usuario;
 import com.taller.satee_backend.util.EmailUtil;
 import org.mindrot.jbcrypt.BCrypt;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -20,17 +21,15 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class AuthResource {
 
-    private UsuarioDAO dao = new UsuarioDAO();
+    @Inject // <-- Reemplaza al 'new'. Conecta este Resource con el DAO manejado por el servidor
+    private UsuarioDAO dao;
 
     // Clases internas para mapear el JSON de entrada
     public static class LoginReq { public String username; public String password; }
     public static class EmailReq { public String correo; }
     public static class PasswordReq { public String username; public String passActual; public String passNueva; }
 
-    /**
-     * Endpoint de inicialización. Crea al administrador principal si no existe.
-     * URL: GET http://localhost:8080/satee_backend-1.0-SNAPSHOT/api/auth/setup
-     */
+
     @GET
     @Path("/setup")
     public Response setup() {
@@ -40,16 +39,15 @@ public class AuthResource {
 
                 admin.setNombres("GEOVANNY DANIEL");
                 admin.setApellidos("IMBAQUINGO IMBAQUINGO");
-                admin.setCedula("1715674931");
-                admin.setCorreo("daniel.imbaquingo@satee.com");
+                admin.setCedula("172317907");
+                admin.setCorreo("danielimbaquingo1989@gmail.com");
                 admin.setUsername("daniel");
                 admin.setRol("PROPIETARIO");
 
                 admin.setEstado("ACTIVO");
                 admin.setSucursal("CENTRO");
-                admin.setTelefono("0987654321");
+                admin.setTelefono("0984612833");
 
-                // Convertimos los números a String poniéndolos entre comillas
                 admin.setDiasTrabajo("5");
                 admin.setHorasTrabajo("8");
 

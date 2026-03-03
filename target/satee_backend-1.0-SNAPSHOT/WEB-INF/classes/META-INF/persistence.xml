@@ -1,27 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<persistence version="2.2" xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd">
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
 
-    <persistence-unit name="SateePU" transaction-type="RESOURCE_LOCAL">
+    <persistence-unit name="TallerPU" transaction-type="RESOURCE_LOCAL">
+
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-        <class>com.taller.satee_backend.model.Usuario</class>
-        <class>com.taller.satee_backend.model.Equipo</class>
-        <class>com.taller.satee_backend.model.Repuesto</class>
 
         <properties>
-            <property name="jakarta.persistence.jdbc.url" value="postgresql://satee_db_user:SXzoI9Cm2zAKZRDsiFNjOLnoNsVpbtjD@dpg-d6ii1ds50q8c73b5gtfg-a/satee_db"/>
-
-            <property name="jakarta.persistence.jdbc.user" value="satee_db_user"/>
-
-            <property name="jakarta.persistence.jdbc.password" value="SXzoI9Cm2zAKZRDsiFNjOLnoNsVpbtjD"/>
-
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
 
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://dpg-d6ii1ds50q8c73b5gtfg-a:5432/satee_db"/>
+            <property name="jakarta.persistence.jdbc.user" value="satee_db_user"/>
+            <property name="jakarta.persistence.jdbc.password" value="SXzoI9Cm2zAKZRDsiFNjOLnoNsVpbtjD"/>
+
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>
-            <property name="hibernate.hbm2ddl.auto" value="update"/>
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
+
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
         </properties>
     </persistence-unit>
 </persistence>
