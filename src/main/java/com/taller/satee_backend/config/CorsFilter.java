@@ -7,27 +7,40 @@
  */
 package com.taller.satee_backend.config;
 
-import jakarta.ws.rs.container.ContainerRequestContext;
-import jakarta.ws.rs.container.ContainerResponseContext;
-import jakarta.ws.rs.container.ContainerResponseFilter;
-import jakarta.ws.rs.ext.Provider;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-@Provider
-public class CorsFilter implements ContainerResponseFilter {
+@WebFilter("/*") // Esto intercepta absolutamente todo en el servidor
+public class CorsFilter implements Filter {
+
     @Override
-    public void filter(ContainerRequestContext requestContext,
-                       ContainerResponseContext responseContext) throws IOException {
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+            throws IOException, ServletException {
 
-        responseContext.getHeaders().add("Access-Control-Allow-Origin", "https://satee-frontend.onrender.com");
-        responseContext.getHeaders().add("Access-Control-Allow-Credentials", "true");
-        responseContext.getHeaders().add("Access-Control-Allow-Headers", "origin, content-type, accept, authorization");
-        responseContext.getHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
+        HttpServletResponse response = (HttpServletResponse) res;
+        HttpServletRequest request = (HttpServletRequest) req;
 
-        // --- ¡LA PIEZA QUE FALTABA! ---
-        // Si el navegador manda la petición invisible (OPTIONS), forzamos un OK (200)
-        if (requestContext.getMethod().equalsIgnoreCase("OPTIONS")) {
-            responseContext.setStatus(200);
+        // 1. Permitimos tu URL de Render específicamente
+        response.setHeader("Access-Control-Allow-Origin", "https://satee-frontend.onrender.com");
+
+        // 2. Cabeceras necesarias para que el navegador confíe en el servidor
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+        response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
+        response.setHeader("Access-Control-Allow-Headers", "origin, content-type, accept, authorization, x-requested-with");
+        response.setHeader("Access-Control-Max-Age", "3600");
+
+        // 3. Manejo de peticiones Preflight (OPTIONS)
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            response.setStatus(HttpServletResponse.SC_OK);
+            return; // No seguimos con la cadena si es solo un chequeo de seguridad
         }
+
+        chain.doFilter(req, res);
     }
+
+    @Override public void init(FilterConfig filterConfig) {}
+    @Override public void destroy() {}
 }
