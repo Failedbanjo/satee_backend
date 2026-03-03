@@ -23,7 +23,23 @@ public class InventarioResource {
 
     @GET
     public Response obtenerInventario() {
-        return Response.ok(dao.obtenerTodos()).build();
+        try {
+            System.out.println("Arrancando Inventario: obtenerInventario...");
+
+            // Llamamos a la base de datos
+            var lista = dao.obtenerTodos();
+
+            System.out.println("Repuestos encontrados: " + lista.size());
+
+            // Intentamos convertir a JSON y enviar
+            return Response.ok(lista).build();
+
+        } catch (Exception e) {
+            System.out.println("Atrapamos el error en Inventario: ");
+            e.printStackTrace();
+
+            return Response.serverError().entity("{\"error\":\"Error interno: " + e.getMessage() + "\"}").build();
+        }
     }
 
     @POST

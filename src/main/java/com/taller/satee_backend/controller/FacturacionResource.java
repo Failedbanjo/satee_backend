@@ -29,7 +29,9 @@ public class FacturacionResource {
             @QueryParam("rol") String rol,
             @QueryParam("q") String q) {
         try {
+            System.out.println("Arrancando Facturacion: listarEquiposListos...");
             List<Equipo> todosLosEquipos;
+
             if (q != null && !q.trim().isEmpty()) {
                 if ("PROPIETARIO".equals(rol)) {
                     todosLosEquipos = dao.buscarEquipos(q, "PROPIETARIO", usuario);
@@ -44,9 +46,13 @@ public class FacturacionResource {
                     .filter(e -> "Listo".equalsIgnoreCase(e.getEstado()))
                     .collect(Collectors.toList());
 
+            System.out.println("¡Éxito! Equipos listos para facturar: " + listos.size());
             return Response.ok(listos).build();
+
         } catch (Exception e) {
-            return Response.serverError().entity("{\"error\":\"Error al cargar los cobros\"}").build();
+            System.out.println("¡BINGO! Atrapamos el error en Facturación:");
+            e.printStackTrace(); // <-- Esto imprimirá el error real en Render
+            return Response.serverError().entity("{\"error\":\"Error al cargar los cobros: " + e.getMessage() + "\"}").build();
         }
     }
 

@@ -24,7 +24,7 @@ public class CorsFilter implements Filter {
         HttpServletRequest request = (HttpServletRequest) req;
 
         // 1. Permitimos tu URL de Render específicamente
-        response.setHeader("Access-Control-Allow-Origin", "https://satee-frontend.onrender.com");
+        response.setHeader("Access-Control-Allow-Origin", "https://satee-soporte-pcbt.onrender.com");
 
         // 2. Cabeceras necesarias para que el navegador confíe en el servidor
         response.setHeader("Access-Control-Allow-Credentials", "true");
