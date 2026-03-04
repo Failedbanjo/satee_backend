@@ -1,7 +1,8 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
- * descripción: Filtro global para habilitar CORS (Cross-Origin Resource Sharing).
+ * descripción: Filtro CORS restrictivo para producción.
+ * Protege la API limitando el acceso solo al dominio oficial del frontend.
  */
 package com.taller.satee_backend.config;
 
@@ -14,6 +15,9 @@ import java.io.IOException;
 @WebFilter("/*")
 public class CorsFilter implements Filter {
 
+    // Cambia esto si tu URL de Render del Frontend cambia en el futuro
+    private static final String ORIGEN_PERMITIDO = "https://satee-soporte-pcbt.onrender.com";
+
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
@@ -21,22 +25,21 @@ public class CorsFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) res;
         HttpServletRequest request = (HttpServletRequest) req;
 
-        // 1. URL EXACTA
-        response.setHeader("Access-Control-Allow-Origin", "https://satee-soporte-pcbt.onrender.com");
+        // 1. RESTRICCIÓN DE ORIGEN: Solo tu React en Render puede entrar
+        response.setHeader("Access-Control-Allow-Origin", ORIGEN_PERMITIDO);
 
-        // 2. Configuración de confianza y métodos
-        response.setHeader("Access-Control-Allow-Credentials", "true");
+        // 2. SEGURIDAD DE CABECERAS: Permitimos específicamente Authorization para el flujo de JWT
         response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
-
-        // Agregamos 'X-Requested-With' y 'Authorization' explícitamente por si usas tokens en el futuro
         response.setHeader("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, Authorization, X-Requested-With");
+        response.setHeader("Access-Control-Allow-Credentials", "true");
 
-        // 3. Tiempo de caché para la respuesta Preflight
+        // 3. CACHÉ DE PREFLIGHT: Optimiza la velocidad de las peticiones en la nube al recordar permisos por 1 hora
         response.setHeader("Access-Control-Max-Age", "3600");
 
-        // 4. Manejo de peticiones Preflight (OPTIONS)
+        // 4. MANEJO DE PETICIONES PREFLIGHT (OPTIONS)
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            response.setStatus(HttpServletResponse.SC_ACCEPTED); // SC_ACCEPTED (202) o SC_OK (200) funcionan bien
+            // Respondemos con OK para confirmar los permisos al navegador
+            response.setStatus(HttpServletResponse.SC_OK);
             return;
         }
 

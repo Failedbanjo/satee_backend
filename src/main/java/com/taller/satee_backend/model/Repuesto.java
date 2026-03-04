@@ -1,12 +1,12 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 27/02/2026
- * descripción: Entidad JPA para el control de inventario de bodega.
- * Permite almacenar repuestos y calcular márgenes de ganancia netos.
+ * fecha: 03/03/2026
+ * descripción: Entidad de inventario con validación de márgenes comerciales.
  */
 package com.taller.satee_backend.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "inventario")
@@ -15,15 +15,19 @@ public class Repuesto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    @NotBlank(message = "Nombre del repuesto obligatorio")
     @Column(name = "nombre_repuesto", nullable = false)
     private String nombreRepuesto;
 
+    @NotBlank(message = "Debe registrar un proveedor")
     @Column(nullable = false)
     private String proveedor;
 
+    @Positive(message = "El precio de costo debe ser mayor a 0")
     @Column(name = "precio_proveedor")
     private double precioProveedor;
 
+    @Positive(message = "El precio al público debe ser mayor a 0")
     @Column(name = "precio_publico")
     private double precioPublico;
 
@@ -32,7 +36,7 @@ public class Repuesto {
 
     public Repuesto() {}
 
-    // Getters y Setters (sin cambios)
+    // Getters y Setters (Sin cambios)
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getNombreRepuesto() { return nombreRepuesto; }

@@ -1,27 +1,40 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 02/03/2026
- * descripción: DAO de Equipos para la gestión del ciclo de vida de las reparaciones.
- * Soporta búsquedas globales para el propietario y filtradas para los técnicos.
- * Refactorizado a Jakarta EE (CDI y EntityManager inyectado).
+ * fecha: 03/03/2026
+ * descripción: DAO de Equipos con validación de unicidad de serie y cédula.
  */
 package com.taller.satee_backend.dao;
 
 import com.taller.satee_backend.model.Equipo;
+import com.taller.satee_backend.util.ValidadorCedula;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import java.util.List;
 
-@RequestScoped // <-- Permite que WildFly inyecte este DAO donde se necesite
+@RequestScoped
 public class EquipoDAO {
 
-    @PersistenceContext(unitName = "TallerPU") // <-- WildFly maneja la conexión
+    @PersistenceContext(unitName = "TallerPU")
     private EntityManager em;
 
-    @Transactional // <-- WildFly maneja la transacción (begin y commit) automáticamente
+    @Transactional
     public void guardar(Equipo equipo) {
+        // 1. Validar cédula del cliente
+        if (!ValidadorCedula.validar(equipo.getCedulaCliente())) {
+            throw new IllegalArgumentException("Cédula del cliente inválida.");
+        }
+
+        // 2. Validar que la serie no esté repetida en el taller
+        Long cuenta = em.createQuery("SELECT COUNT(e) FROM Equipo e WHERE e.serie = :s", Long.class)
+                .setParameter("s", equipo.getSerie())
+                .getSingleResult();
+
+        if (cuenta > 0) {
+            throw new IllegalStateException("Ya existe un equipo registrado con esa serie.");
+        }
+
         em.persist(equipo);
     }
 

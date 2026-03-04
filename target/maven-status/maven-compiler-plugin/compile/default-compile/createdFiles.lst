@@ -1,10 +1,12 @@
 com\taller\satee_backend\controller\AuthResource$PasswordReq.class
+com\taller\satee_backend\controller\AuthResource$TokenResponse.class
 com\taller\satee_backend\config\DatabaseConfig.class
 com\taller\satee_backend\util\EmailUtil.class
+com\taller\satee_backend\config\JwtFilter.class
 com\taller\satee_backend\controller\FacturacionResource.class
 com\taller\satee_backend\dao\UsuarioDAO.class
 com\taller\satee_backend\model\Factura.class
-com\taller\satee_backend\controller\UsuarioResource$CorreoRequest.class
+com\taller\satee_backend\util\JwtUtil.class
 com\taller\satee_backend\config\CorsFilter.class
 com\taller\satee_backend\util\ValidadorCedula.class
 com\taller\satee_backend\controller\InventarioResource.class
@@ -17,7 +19,6 @@ com\taller\satee_backend\controller\AuthResource$LoginReq.class
 com\taller\satee_backend\model\Equipo.class
 com\taller\satee_backend\util\JPAUtil.class
 com\taller\satee_backend\controller\UsuarioResource.class
-com\taller\satee_backend\controller\UsuarioResource$CambioClaveRequest.class
 com\taller\satee_backend\controller\AuthResource.class
 com\taller\satee_backend\config\RestApplication.class
 com\taller\satee_backend\dao\RepuestoDAO.class

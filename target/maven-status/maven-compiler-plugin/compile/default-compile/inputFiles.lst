@@ -1,9 +1,11 @@
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\config\DatabaseConfig.java
+C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\config\JwtFilter.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\model\Usuario.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\model\Factura.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\util\EmailUtil.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\util\JPAUtil.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\controller\AuthResource.java
+C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\util\JwtUtil.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\config\CorsFilter.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\dao\UsuarioDAO.java
 C:\Users\pc\Desktop\satee soporte\satee_backend\src\main\java\com\taller\satee_backend\dao\RepuestoDAO.java

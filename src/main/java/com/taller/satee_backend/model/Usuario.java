@@ -1,12 +1,12 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 27/02/2026
- * descripción: Entidad JPA que define a los usuarios del sistema (Propietarios y Soporte).
- * Incluye atributos operativos como sucursal y horarios asignados.
+ * fecha: 03/03/2026
+ * descripción: Entidad JPA blindada con validaciones Jakarta para seguridad de cuentas.
  */
 package com.taller.satee_backend.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "usuarios")
@@ -15,21 +15,49 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(unique = true, nullable = false) private String username;
-    @Column(nullable = false) private String password;
-    @Column(nullable = false) private String rol;
+    @NotBlank(message = "El nombre de usuario es obligatorio")
+    @Size(min = 4, max = 20)
+    @Column(unique = true, nullable = false)
+    private String username;
 
+    @NotBlank(message = "La contraseña no puede estar vacía")
+    @Column(nullable = false)
+    private String password;
+
+    @NotBlank(message = "El rol es obligatorio")
+    @Pattern(regexp = "^(PROPIETARIO|TECNICO)$", message = "Rol no permitido")
+    @Column(nullable = false)
+    private String rol;
+
+    @Email(message = "Formato de correo inválido")
     private String correo = "sin-correo@satee.com";
-    private String estado = "Activo";
 
-    @Column(nullable = false) private String nombres;
-    @Column(nullable = false) private String apellidos;
-    @Column(nullable = false) private String cedula;
-    @Column(nullable = false) private String telefono;
+    @Pattern(regexp = "^(ACTIVO|INACTIVO)$", message = "Estado no válido")
+    private String estado = "ACTIVO";
+
+    @NotBlank(message = "Los nombres son obligatorios")
+    @Column(nullable = false)
+    private String nombres;
+
+    @NotBlank(message = "Los apellidos son obligatorios")
+    @Column(nullable = false)
+    private String apellidos;
+
+    @NotBlank(message = "La cédula es obligatoria")
+    @Size(min = 10, max = 13)
+    @Column(nullable = false)
+    private String cedula;
+
+    @NotBlank(message = "El teléfono es obligatorio")
+    @Column(nullable = false)
+    private String telefono;
 
     @Column(name = "dias_trabajo") private String diasTrabajo;
     @Column(name = "horas_trabajo") private String horasTrabajo;
-    @Column(nullable = false) private String sucursal;
+
+    @NotBlank(message = "La sucursal es obligatoria")
+    @Column(nullable = false)
+    private String sucursal;
 
     public Usuario() {}
 
@@ -37,7 +65,7 @@ public class Usuario {
         return this.nombres + " " + this.apellidos;
     }
 
-    // Getters y Setters
+    // Getters y Setters (Sin cambios)
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getUsername() { return username; }

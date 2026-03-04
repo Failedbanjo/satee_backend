@@ -1,8 +1,7 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 02/03/2026
- * descripción: DAO para el manejo del inventario (Repuestos).
- * Gestiona la persistencia de forma transaccional mediante el contenedor.
+ * fecha: 03/03/2026
+ * descripción: DAO para el manejo de Repuestos con validación de precios.
  */
 package com.taller.satee_backend.dao;
 
@@ -21,6 +20,14 @@ public class RepuestoDAO {
 
     @Transactional
     public void guardar(Repuesto repuesto) {
+        // Validación lógica: El precio público debe ser mayor al del proveedor
+        if (repuesto.getPrecioPublico() <= repuesto.getPrecioProveedor()) {
+            throw new IllegalArgumentException("El precio público debe ser mayor al precio de costo.");
+        }
+
+        // Calcular margen automáticamente si no viene del front
+        repuesto.setMargenGanancia(repuesto.getPrecioPublico() - repuesto.getPrecioProveedor());
+
         em.persist(repuesto);
     }
 
@@ -28,7 +35,7 @@ public class RepuestoDAO {
         return em.createQuery("SELECT r FROM Repuesto r ORDER BY r.id DESC", Repuesto.class).getResultList();
     }
 
-    @Transactional // <-- Transacción automática para eliminar
+    @Transactional
     public void eliminar(int id) {
         Repuesto r = em.find(Repuesto.class, id);
         if (r != null) {
