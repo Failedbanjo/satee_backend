@@ -1,7 +1,7 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
- * descripción: Endpoint REST de seguridad. Gestiona JWT y captura errores de validación.
+ * descripción: Endpoint REST de seguridad. Gestiona JWT y permite la sincronización forzada de credenciales en setup.
  */
 package com.taller.satee_backend.controller;
 
@@ -37,6 +37,7 @@ public class AuthResource {
     @POST
     @Path("/login")
     public Response login(LoginReq req) {
+        // El DAO se encarga de verificar el BCrypt.checkpw
         Usuario usuario = dao.autenticar(req.username, req.password);
         if (usuario != null) {
             String token = JwtUtil.generarToken(usuario.getUsername(), usuario.getRol());
@@ -49,26 +50,34 @@ public class AuthResource {
     @Path("/setup")
     public Response setup() {
         try {
-            if (dao.buscarPorUsername("daniel") == null) {
-                Usuario admin = new Usuario();
+            Usuario admin = dao.buscarPorUsername("daniel");
+
+            if (admin == null) {
+                // CREACIÓN POR PRIMERA VEZ
+                admin = new Usuario();
                 admin.setNombres("GEOVANNY DANIEL");
                 admin.setApellidos("IMBAQUINGO IMBAQUINGO");
                 admin.setCedula("172317907");
                 admin.setCorreo("danielimbaquingo1989@gmail.com");
                 admin.setUsername("daniel");
                 admin.setRol("PROPIETARIO");
-                admin.setEstado("ACTIVO");
                 admin.setSucursal("CENTRO");
                 admin.setTelefono("0984612833");
-                admin.setPassword("satee246");
+                admin.setEstado("ACTIVO");
+                admin.setPassword("satee246"); // El DAO aplicará el hash
                 dao.guardar(admin);
                 return Response.ok("{\"mensaje\":\"¡Administrador creado con éxito!\"}").build();
+            } else {
+                // ACTUALIZACIÓN FORZADA (Para corregir errores de login)
+                admin.setPassword("satee246");
+                admin.setEstado("ACTIVO");
+                dao.actualizar(admin);
+                return Response.ok("{\"mensaje\":\"¡Credenciales de Daniel actualizadas correctamente!\"}").build();
             }
-            return Response.status(Response.Status.CONFLICT).entity("{\"error\":\"El administrador ya existe.\"}").build();
         } catch (IllegalArgumentException | IllegalStateException e) {
             return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + e.getMessage() + "\"}").build();
         } catch (Exception e) {
-            return Response.serverError().entity("{\"error\":\"Error en setup\"}").build();
+            return Response.serverError().entity("{\"error\":\"Error en setup: " + e.getMessage() + "\"}").build();
         }
     }
 
