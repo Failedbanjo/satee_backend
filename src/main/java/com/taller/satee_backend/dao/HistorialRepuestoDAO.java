@@ -28,4 +28,9 @@ public class HistorialRepuestoDAO {
                 .setParameter("eqId", equipoId)
                 .getResultList();
     }
+
+    // NUEVO MÉTODO: Obtener todo el registro de salidas para auditoría
+    public List<HistorialRepuesto> obtenerHistorialCompleto() {
+        return em.createQuery("SELECT h FROM HistorialRepuesto h ORDER BY h.id DESC", HistorialRepuesto.class).getResultList();
+    }
 }

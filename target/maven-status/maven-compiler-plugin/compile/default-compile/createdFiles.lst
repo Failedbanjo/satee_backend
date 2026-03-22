@@ -22,6 +22,7 @@ com\taller\satee_backend\controller\AuthResource$LoginReq.class
 com\taller\satee_backend\model\Equipo.class
 com\taller\satee_backend\util\JPAUtil.class
 com\taller\satee_backend\controller\UsuarioResource.class
+com\taller\satee_backend\controller\HistorialResource.class
 com\taller\satee_backend\controller\AuthResource.class
 com\taller\satee_backend\config\RestApplication.class
 com\taller\satee_backend\dao\RepuestoDAO.class
