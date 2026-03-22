@@ -1,8 +1,8 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
- * descripción: Filtro CORS restrictivo para producción.
- * Protege la API limitando el acceso solo al dominio oficial del frontend.
+ * descripción: Filtro CORS dinámico.
+ * Protege la API permitiendo el acceso al dominio oficial y a entornos de desarrollo local.
  */
 package com.taller.satee_backend.config;
 
@@ -15,9 +15,6 @@ import java.io.IOException;
 @WebFilter("/*")
 public class CorsFilter implements Filter {
 
-    // Cambia esto si tu URL de Render del Frontend cambia en el futuro
-    private static final String ORIGEN_PERMITIDO = "https://satee-soporte-pcbt.onrender.com";
-
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
@@ -25,27 +22,28 @@ public class CorsFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) res;
         HttpServletRequest request = (HttpServletRequest) req;
 
-        // 1. RESTRICCIÓN DE ORIGEN: Solo tu React en Render puede entrar
-        response.setHeader("Access-Control-Allow-Origin", ORIGEN_PERMITIDO);
+        // 1. Capturamos la dirección desde donde el usuario intenta entrar
+        String origenPeticion = request.getHeader("Origin");
 
-        // 2. SEGURIDAD DE CABECERAS: Permitimos específicamente Authorization para el flujo de JWT
-        response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
-        response.setHeader("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, Authorization, X-Requested-With");
-        response.setHeader("Access-Control-Allow-Credentials", "true");
+        // 2. LISTA BLANCA: Permitimos local (React/Vite) y Producción (Render)
+        if (origenPeticion != null && (
+                origenPeticion.equals("http://localhost:3000") ||
+                        origenPeticion.equals("http://localhost:5173") ||
+                        origenPeticion.equals("https://satee-soporte-pcbt.onrender.com"))) {
 
-        // 3. CACHÉ DE PREFLIGHT: Optimiza la velocidad de las peticiones en la nube al recordar permisos por 1 hora
-        response.setHeader("Access-Control-Max-Age", "3600");
-
-        // 4. MANEJO DE PETICIONES PREFLIGHT (OPTIONS)
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            // Respondemos con OK para confirmar los permisos al navegador
-            response.setStatus(HttpServletResponse.SC_OK);
-            return;
+            response.setHeader("Access-Control-Allow-Origin", origenPeticion);
         }
 
-        chain.doFilter(req, res);
-    }
+        // 3. SEGURIDAD DE CABECERAS
+        response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
+        response.setHeader("Access-Control-Allow-Headers", "origin, content-type, accept, authorization");
+        response.setHeader("Access-Control-Allow-Credentials", "true");
 
-    @Override public void init(FilterConfig filterConfig) {}
-    @Override public void destroy() {}
+        // 4. Manejo de la petición "Pre-flight" de los navegadores
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            response.setStatus(HttpServletResponse.SC_OK);
+        } else {
+            chain.doFilter(req, res);
+        }
+    }
 }

@@ -1,9 +1,8 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 02/03/2026
- * descripción: Configuración nativa del DataSource para WildFly en Jakarta EE.
- * Define un puente de conexión directo (JNDI) hacia la base de datos PostgreSQL
- * alojada en Render, evitando que el servidor utilice su base H2 en memoria por defecto.
+ * fecha: 03/03/2026
+ * descripción: Configuración nativa del DataSource para despliegue en Producción (Render).
+ * Utiliza enrutamiento interno para optimizar latencia y seguridad.
  */
 package com.taller.satee_backend.config;
 

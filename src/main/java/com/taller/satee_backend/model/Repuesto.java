@@ -1,7 +1,7 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
- * descripción: Entidad de inventario con validación de márgenes comerciales.
+ * descripción: Entidad de inventario con validación de márgenes comerciales y control de stock.
  */
 package com.taller.satee_backend.model;
 
@@ -34,9 +34,13 @@ public class Repuesto {
     @Column(name = "margen_ganancia")
     private double margenGanancia;
 
+    @Min(value = 0, message = "El stock no puede ser negativo")
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int stock;
+
     public Repuesto() {}
 
-    // Getters y Setters (Sin cambios)
+    // Getters y Setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getNombreRepuesto() { return nombreRepuesto; }
@@ -49,4 +53,6 @@ public class Repuesto {
     public void setPrecioPublico(double precioPublico) { this.precioPublico = precioPublico; }
     public double getMargenGanancia() { return margenGanancia; }
     public void setMargenGanancia(double margenGanancia) { this.margenGanancia = margenGanancia; }
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
 }

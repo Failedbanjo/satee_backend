@@ -36,8 +36,9 @@ public class Equipo {
     @NotBlank(message = "El modelo es obligatorio")
     @Column(nullable = false) private String modelo;
 
-    @NotBlank(message = "El número de serie es vital para el seguimiento")
-    @Column(nullable = false, unique = true) private String serie;
+    // CORRECCIÓN: El número de serie ahora es opcional y permite repetidos
+    @Column(name = "serie", nullable = true)
+    private String serie;
 
     @Size(max = 500)
     @NotBlank(message = "Debe reportar el problema inicial")
@@ -56,7 +57,7 @@ public class Equipo {
 
     public Equipo() {}
 
-    // Getters y Setters (Sin cambios)
+    // Getters y Setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getNombresCliente() { return nombresCliente; }

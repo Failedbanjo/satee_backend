@@ -1,7 +1,7 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
- * descripción: DAO de Equipos con validación de unicidad de serie y cédula.
+ * descripción: DAO de Equipos con validación de cédula.
  */
 package com.taller.satee_backend.dao;
 
@@ -26,15 +26,7 @@ public class EquipoDAO {
             throw new IllegalArgumentException("Cédula del cliente inválida.");
         }
 
-        // 2. Validar que la serie no esté repetida en el taller
-        Long cuenta = em.createQuery("SELECT COUNT(e) FROM Equipo e WHERE e.serie = :s", Long.class)
-                .setParameter("s", equipo.getSerie())
-                .getSingleResult();
-
-        if (cuenta > 0) {
-            throw new IllegalStateException("Ya existe un equipo registrado con esa serie.");
-        }
-
+        // CORRECCIÓN: Se eliminó el bloqueo por número de serie duplicado.
         em.persist(equipo);
     }
 
@@ -59,14 +51,11 @@ public class EquipoDAO {
 
     public List<Equipo> buscarEquipos(String busqueda, String rol, String tecnicoAsignado) {
         String jpql = "SELECT e FROM Equipo e WHERE (LOWER(e.cedulaCliente) LIKE LOWER(:q) OR LOWER(e.nombresCliente) LIKE LOWER(:q) OR LOWER(e.apellidosCliente) LIKE LOWER(:q))";
-
         if (!"PROPIETARIO".equals(rol)) {
             jpql += " AND e.tecnicoAsignado = :tecnico";
         }
         jpql += " ORDER BY e.id DESC";
-
         var query = em.createQuery(jpql, Equipo.class).setParameter("q", "%" + busqueda + "%");
-
         if (!"PROPIETARIO".equals(rol)) {
             query.setParameter("tecnico", tecnicoAsignado);
         }

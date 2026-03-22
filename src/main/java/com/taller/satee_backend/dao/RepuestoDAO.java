@@ -1,7 +1,7 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
  * fecha: 03/03/2026
- * descripción: DAO para el manejo de Repuestos con validación de precios.
+ * descripción: DAO para el manejo de Repuestos con validación de precios y stock.
  */
 package com.taller.satee_backend.dao;
 
@@ -20,14 +20,10 @@ public class RepuestoDAO {
 
     @Transactional
     public void guardar(Repuesto repuesto) {
-        // Validación lógica: El precio público debe ser mayor al del proveedor
         if (repuesto.getPrecioPublico() <= repuesto.getPrecioProveedor()) {
             throw new IllegalArgumentException("El precio público debe ser mayor al precio de costo.");
         }
-
-        // Calcular margen automáticamente si no viene del front
         repuesto.setMargenGanancia(repuesto.getPrecioPublico() - repuesto.getPrecioProveedor());
-
         em.persist(repuesto);
     }
 
@@ -40,6 +36,24 @@ public class RepuestoDAO {
         Repuesto r = em.find(Repuesto.class, id);
         if (r != null) {
             em.remove(r);
+        }
+    }
+
+    // NUEVO: Para buscar el precio oficial en la base de datos
+    public Repuesto buscarPorId(int id) {
+        return em.find(Repuesto.class, id);
+    }
+
+    // NUEVO: Resta el stock al usar un repuesto
+    @Transactional
+    public void restarStock(int id, int cantidad) {
+        Repuesto r = em.find(Repuesto.class, id);
+        if (r != null) {
+            if (r.getStock() < cantidad) {
+                throw new IllegalStateException("Stock insuficiente (" + r.getStock() + " disponibles) de: " + r.getNombreRepuesto());
+            }
+            r.setStock(r.getStock() - cantidad);
+            em.merge(r);
         }
     }
 }
