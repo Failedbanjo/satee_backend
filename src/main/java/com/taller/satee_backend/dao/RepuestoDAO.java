@@ -44,6 +44,20 @@ public class RepuestoDAO {
         return em.find(Repuesto.class, id);
     }
 
+    // NUEVO: Suma unidades al stock (reposición de bodega)
+    @Transactional
+    public void sumarStock(int id, int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a reponer debe ser mayor a 0.");
+        }
+        Repuesto r = em.find(Repuesto.class, id);
+        if (r == null) {
+            throw new IllegalArgumentException("El componente no existe.");
+        }
+        r.setStock(r.getStock() + cantidad);
+        em.merge(r);
+    }
+
     // NUEVO: Resta el stock al usar un repuesto
     @Transactional
     public void restarStock(int id, int cantidad) {

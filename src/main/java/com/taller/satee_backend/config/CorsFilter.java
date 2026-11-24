@@ -29,6 +29,7 @@ public class CorsFilter implements Filter {
         if (origenPeticion != null && (
                 origenPeticion.equals("http://localhost:3000") ||
                         origenPeticion.equals("http://localhost:5173") ||
+                        origenPeticion.equals("http://localhost:8081") ||
                         origenPeticion.equals("https://satee-soporte-pcbt.onrender.com"))) {
 
             response.setHeader("Access-Control-Allow-Origin", origenPeticion);

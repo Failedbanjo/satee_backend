@@ -55,6 +55,9 @@ public class Equipo {
 
     @Column(name = "tecnico_asignado") private String tecnicoAsignado;
 
+    // NUEVO: correo opcional del cliente para enviar el comprobante
+    @Column(name = "correo_cliente") private String correoCliente;
+
     public Equipo() {}
 
     // Getters y Setters
@@ -86,4 +89,6 @@ public class Equipo {
     public void setEstado(String estado) { this.estado = estado; }
     public String getTecnicoAsignado() { return tecnicoAsignado; }
     public void setTecnicoAsignado(String tecnicoAsignado) { this.tecnicoAsignado = tecnicoAsignado; }
+    public String getCorreoCliente() { return correoCliente; }
+    public void setCorreoCliente(String correoCliente) { this.correoCliente = correoCliente; }
 }

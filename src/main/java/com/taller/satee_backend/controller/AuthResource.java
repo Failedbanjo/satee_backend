@@ -57,7 +57,7 @@ public class AuthResource {
                 admin = new Usuario();
                 admin.setNombres("GEOVANNY DANIEL");
                 admin.setApellidos("IMBAQUINGO IMBAQUINGO");
-                admin.setCedula("172317907");
+                admin.setCedula("1723179071");
                 admin.setCorreo("danielimbaquingo1989@gmail.com");
                 admin.setUsername("daniel");
                 admin.setRol("PROPIETARIO");
@@ -71,6 +71,7 @@ public class AuthResource {
                 // ACTUALIZACIÓN FORZADA (Para corregir errores de login)
                 admin.setPassword("satee246");
                 admin.setEstado("ACTIVO");
+                admin.setCedula("1723179071"); // Corrige registros creados con la cédula incompleta
                 dao.actualizar(admin);
                 return Response.ok("{\"mensaje\":\"¡Credenciales de Daniel actualizadas correctamente!\"}").build();
             }
@@ -88,10 +89,11 @@ public class AuthResource {
             Usuario usuario = dao.buscarPorCorreo(req.correo);
             if (usuario != null) {
                 String claveTemporal = UUID.randomUUID().toString().substring(0, 8);
+                String html = "<h2>Hola, " + usuario.getNombres() + "</h2><p>Tu clave temporal es: <strong>" + claveTemporal + "</strong></p>";
+                // Primero se envía el correo: si falla, la contraseña anterior sigue siendo válida
+                EmailUtil.enviarCorreo(req.correo, "SATEE - Recuperación", html);
                 usuario.setPassword(claveTemporal);
                 dao.actualizar(usuario);
-                String html = "<h2>Hola, " + usuario.getNombres() + "</h2><p>Tu clave temporal es: <strong>" + claveTemporal + "</strong></p>";
-                EmailUtil.enviarCorreo(req.correo, "SATEE - Recuperación", html);
             }
             return Response.ok("{\"mensaje\":\"Si el correo existe, recibirás instrucciones\"}").build();
         } catch (Exception e) {

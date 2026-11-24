@@ -31,6 +31,20 @@ public class FacturacionResource {
         return Response.ok(listos).build();
     }
 
+    // NUEVO: Cierra la orden cuando el cliente paga y retira el equipo
+    @PUT
+    @Path("/{id}/entregar")
+    public Response marcarEntregado(@PathParam("id") int id) {
+        Equipo equipo = dao.buscarPorId(id);
+        if (equipo == null) return Response.status(Response.Status.NOT_FOUND).build();
+        if (!"REPARADO".equalsIgnoreCase(equipo.getEstado())) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"Solo se pueden entregar equipos reparados\"}").build();
+        }
+        equipo.setEstado("ENTREGADO");
+        dao.actualizar(equipo);
+        return Response.ok("{\"mensaje\":\"Equipo entregado\"}").build();
+    }
+
     @POST
     @Path("/{id}/enviar-correo")
     public Response enviarFacturaEmail(@PathParam("id") int id, @QueryParam("correo") String correoDestino) {

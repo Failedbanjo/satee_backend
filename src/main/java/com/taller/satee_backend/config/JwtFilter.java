@@ -20,7 +20,8 @@ import java.io.IOException;
         "/api/inventario/*",
         "/api/equipos/*",
         "/api/facturacion/*",
-        "/api/usuarios/*"
+        "/api/usuarios/*",
+        "/api/historial/*"
 })
 public class JwtFilter implements Filter {
 
