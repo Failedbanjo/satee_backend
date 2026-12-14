@@ -34,6 +34,8 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>42.7.2</version>
+            <!-- El driver lo instala el Dockerfile en WildFly; no va dentro del .war -->
+            <scope>provided</scope>
         </dependency>
 
         <dependency>

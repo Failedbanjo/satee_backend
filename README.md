@@ -12,7 +12,8 @@ model/        Entidades JPA.
 dto/          Objetos de entrada/salida de la API (p. ej. UsuarioResponse, sin contraseña).
 exception/    Excepciones de la API y mapeo global a respuestas JSON {"error": "..."}.
 security/     JWT (JwtFilter, JwtUtil), BCrypt (PasswordUtil) y @SoloPropietario.
-config/       CORS, ruta base /api, DataSource y variables de entorno (AppConfig).
+config/       CORS, ruta base /api y variables de entorno (AppConfig). La conexión a la base
+              la define el Dockerfile en WildFly (java:jboss/datasources/PostgresDS).
 constantes/   Roles y estados, para no repetir textos sueltos.
 util/         Validador de cédula, correo y escape de HTML.
 ```

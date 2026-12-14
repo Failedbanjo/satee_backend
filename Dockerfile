@@ -7,16 +7,21 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY src ./src
-RUN mvn -q -B package
+RUN mvn -q -B package \
+    && mvn -q -B dependency:copy -Dartifact=org.postgresql:postgresql:42.7.2 -DoutputDirectory=/app/driver
 
-# 2. Desplegar el .war en WildFly 27 con Java 17
+# 2. Desplegar en WildFly 27 con Java 17
 FROM quay.io/wildfly/wildfly:27.0.1.Final-jdk17
 LABEL maintainer="Alexis Jair Patiño Cisneros"
-# Permite usar ${propiedad} en las anotaciones (DatabaseConfig lee los datos de la base así)
-RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands="embed-server --std-out=discard,/subsystem=ee:write-attribute(name=annotation-property-replacement,value=true),stop-embedded-server" \
+
+# Driver de PostgreSQL (se despliega como driver JDBC con el nombre "postgresql.jar")
+COPY --from=compilacion /app/driver/postgresql-42.7.2.jar /opt/jboss/wildfly/standalone/deployments/postgresql.jar
+
+# DataSource del servidor. WildFly lee DB_URL, DB_USER y DB_PASSWORD de las variables de entorno
+# de Render cada vez que arranca, así la contraseña nunca queda en el código.
+RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands='embed-server --std-out=discard,data-source add --name=PostgresDS --jndi-name=java:jboss/datasources/PostgresDS --driver-name=postgresql.jar --connection-url=${env.DB_URL} --user-name=${env.DB_USER} --password=${env.DB_PASSWORD},stop-embedded-server' \
     && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history /opt/jboss/wildfly/standalone/data /opt/jboss/wildfly/standalone/log
+
 COPY --from=compilacion /app/target/satee_backend-1.0-SNAPSHOT.war /opt/jboss/wildfly/standalone/deployments/
 EXPOSE 8080
-# Las variables DB_URL, DB_USER y DB_PASSWORD de Render se pasan a WildFly en una sola URL JDBC
-CMD exec /opt/jboss/wildfly/bin/standalone.sh -b 0.0.0.0 \
-    "-Dsatee.db.url=${DB_URL}?user=${DB_USER}&password=${DB_PASSWORD}"
+CMD ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0"]
