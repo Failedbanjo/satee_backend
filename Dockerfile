@@ -17,6 +17,6 @@ RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands="embed-server --std-out=disca
     && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history /opt/jboss/wildfly/standalone/data /opt/jboss/wildfly/standalone/log
 COPY --from=compilacion /app/target/satee_backend-1.0-SNAPSHOT.war /opt/jboss/wildfly/standalone/deployments/
 EXPOSE 8080
-# Las variables DB_URL, DB_USER y DB_PASSWORD de Render se pasan a WildFly como propiedades del sistema
+# Las variables DB_URL, DB_USER y DB_PASSWORD de Render se pasan a WildFly en una sola URL JDBC
 CMD exec /opt/jboss/wildfly/bin/standalone.sh -b 0.0.0.0 \
-    "-Dsatee.db.url=${DB_URL}" "-Dsatee.db.user=${DB_USER}" "-Dsatee.db.password=${DB_PASSWORD}"
+    "-Dsatee.db.url=${DB_URL}?user=${DB_USER}&password=${DB_PASSWORD}"
