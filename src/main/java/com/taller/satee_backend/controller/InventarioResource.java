@@ -1,16 +1,27 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 03/03/2026
- * descripción: Endpoint de bodega con validación de márgenes de ganancia.
+ * fecha: 14/12/2026
+ * descripción: Endpoints de bodega. Consultar es libre para el personal; modificar es solo del propietario.
  */
 package com.taller.satee_backend.controller;
 
-import com.taller.satee_backend.dao.RepuestoDAO;
+import com.taller.satee_backend.dto.MensajeResponse;
 import com.taller.satee_backend.model.Repuesto;
+import com.taller.satee_backend.security.SoloPropietario;
+import com.taller.satee_backend.service.InventarioService;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.*;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
 
 @Path("/inventario")
 @Produces(MediaType.APPLICATION_JSON)
@@ -18,45 +29,33 @@ import jakarta.ws.rs.core.Response;
 public class InventarioResource {
 
     @Inject
-    private RepuestoDAO dao;
+    private InventarioService inventarioService;
 
     @GET
-    public Response obtenerInventario() {
-        return Response.ok(dao.obtenerTodos()).build();
+    public List<Repuesto> obtenerInventario() {
+        return inventarioService.listar();
     }
 
     @POST
-    public Response agregarRepuesto(Repuesto r) {
-        try {
-            dao.guardar(r);
-            return Response.status(Response.Status.CREATED).entity(r).build();
-        } catch (IllegalArgumentException e) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + e.getMessage() + "\"}").build();
-        } catch (Exception e) {
-            return Response.serverError().build();
-        }
+    @SoloPropietario
+    public Response agregarRepuesto(Repuesto repuesto) {
+        Repuesto creado = inventarioService.registrar(repuesto);
+        return Response.status(Response.Status.CREATED).entity(creado).build();
     }
 
-    // NUEVO: Retira un componente del catálogo de bodega
     @DELETE
     @Path("/{id}")
-    public Response eliminarRepuesto(@PathParam("id") int id) {
-        if (dao.buscarPorId(id) == null) {
-            return Response.status(Response.Status.NOT_FOUND).entity("{\"error\":\"El componente no existe\"}").build();
-        }
-        dao.eliminar(id);
-        return Response.ok("{\"mensaje\":\"Componente eliminado\"}").build();
+    @SoloPropietario
+    public MensajeResponse eliminarRepuesto(@PathParam("id") int id) {
+        inventarioService.eliminar(id);
+        return new MensajeResponse("Componente eliminado");
     }
 
-    // NUEVO: Suma unidades al stock de un componente existente
     @PUT
     @Path("/{id}/stock")
-    public Response reponerStock(@PathParam("id") int id, @QueryParam("cantidad") int cantidad) {
-        try {
-            dao.sumarStock(id, cantidad);
-            return Response.ok("{\"mensaje\":\"Stock actualizado\"}").build();
-        } catch (IllegalArgumentException e) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + e.getMessage() + "\"}").build();
-        }
+    @SoloPropietario
+    public MensajeResponse reponerStock(@PathParam("id") int id, @QueryParam("cantidad") int cantidad) {
+        inventarioService.reponerStock(id, cantidad);
+        return new MensajeResponse("Stock actualizado");
     }
 }

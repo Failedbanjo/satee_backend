@@ -1,15 +1,26 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 03/03/2026
- * descripción: Gestión de empleados con validaciones de negocio.
+ * fecha: 14/12/2026
+ * descripción: Endpoints de recursos humanos: listado, alta y baja de empleados, y cambio de contraseña propia.
  */
 package com.taller.satee_backend.controller;
 
-import com.taller.satee_backend.dao.UsuarioDAO;
+import com.taller.satee_backend.dto.CambioPasswordRequest;
+import com.taller.satee_backend.dto.MensajeResponse;
+import com.taller.satee_backend.dto.UsuarioResponse;
 import com.taller.satee_backend.model.Usuario;
+import com.taller.satee_backend.security.SoloPropietario;
+import com.taller.satee_backend.security.UsuarioSesion;
+import com.taller.satee_backend.service.UsuarioService;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.ws.rs.*;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -21,56 +32,37 @@ import java.util.List;
 public class UsuarioResource {
 
     @Inject
-    private UsuarioDAO dao;
+    private UsuarioService usuarioService;
 
-    public static class CambioPasswordReq { public String passActual; public String passNueva; }
+    @Context
+    private HttpServletRequest request;
 
     @GET
-    public Response listarEmpleados() {
-        List<Usuario> lista = dao.obtenerTodos();
-        // Las entidades llegan desacopladas: nunca se envía el hash de la contraseña al cliente
-        lista.forEach(u -> u.setPassword(null));
-        return Response.ok(lista).build();
-    }
-
-    // NUEVO: Cambio de contraseña del usuario en sesión (validado contra el token JWT)
-    @PUT
-    @Path("/{username}/password")
-    public Response cambiarPassword(@PathParam("username") String username, CambioPasswordReq req,
-                                    @Context HttpServletRequest request) {
-        String usuarioToken = (String) request.getAttribute("username");
-        if (usuarioToken == null || !usuarioToken.equals(username)) {
-            return Response.status(Response.Status.FORBIDDEN).entity("{\"error\":\"Solo puede cambiar su propia contraseña\"}").build();
-        }
-        if (req == null || req.passNueva == null || req.passNueva.trim().length() < 6) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"La nueva contraseña debe tener al menos 6 caracteres\"}").build();
-        }
-        Usuario usuario = dao.autenticar(username, req.passActual);
-        if (usuario == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"La contraseña actual es incorrecta\"}").build();
-        }
-        usuario.setPassword(req.passNueva);
-        dao.actualizar(usuario);
-        return Response.ok("{\"mensaje\":\"Contraseña actualizada\"}").build();
+    public List<UsuarioResponse> listarEmpleados() {
+        return usuarioService.listar();
     }
 
     @POST
+    @SoloPropietario
     public Response registrarEmpleado(Usuario nuevo) {
-        try {
-            nuevo.setEstado("ACTIVO");
-            dao.guardar(nuevo);
-            return Response.status(Response.Status.CREATED).entity("{\"mensaje\":\"Empleado registrado\"}").build();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + e.getMessage() + "\"}").build();
-        } catch (Exception e) {
-            return Response.serverError().build();
-        }
+        usuarioService.registrar(nuevo);
+        return Response.status(Response.Status.CREATED).entity(new MensajeResponse("Empleado registrado")).build();
     }
 
     @PUT
     @Path("/{id}/despedir")
-    public Response despedirEmpleado(@PathParam("id") int id) {
-        dao.cambiarEstado(id, "INACTIVO");
-        return Response.ok("{\"mensaje\":\"Estado actualizado\"}").build();
+    @SoloPropietario
+    public MensajeResponse despedirEmpleado(@PathParam("id") int id) {
+        usuarioService.inhabilitar(id);
+        return new MensajeResponse("Estado actualizado");
+    }
+
+    /** Cambio de la contraseña propia: el usuario de la ruta debe coincidir con el del token. */
+    @PUT
+    @Path("/{username}/password")
+    public MensajeResponse cambiarPassword(@PathParam("username") String username, CambioPasswordRequest solicitud) {
+        CambioPasswordRequest datos = solicitud == null ? new CambioPasswordRequest() : solicitud;
+        usuarioService.cambiarPassword(username, datos.passActual, datos.passNueva, UsuarioSesion.desde(request));
+        return new MensajeResponse("Contraseña actualizada");
     }
 }

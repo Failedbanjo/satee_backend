@@ -3,9 +3,12 @@
  * fecha: 24/02/2026
  * descripción: Validador de Cédula Ecuatoriana (Algoritmo Módulo 10).
  */
-package com.taller.satee_backend.util; // <-- PAQUETE CORREGIDO
+package com.taller.satee_backend.util;
 
-public class ValidadorCedula {
+public final class ValidadorCedula {
+
+    private ValidadorCedula() {
+    }
 
     public static boolean validar(String cedula) {
         if (cedula == null || cedula.length() != 10 || !cedula.matches("\\d+")) {

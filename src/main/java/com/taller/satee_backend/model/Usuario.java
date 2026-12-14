@@ -65,7 +65,7 @@ public class Usuario {
         return this.nombres + " " + this.apellidos;
     }
 
-    // Getters y Setters (Sin cambios)
+    // Getters y Setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getUsername() { return username; }

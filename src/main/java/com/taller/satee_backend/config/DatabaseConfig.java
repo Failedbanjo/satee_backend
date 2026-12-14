@@ -1,8 +1,9 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 03/03/2026
- * descripción: Configuración nativa del DataSource para despliegue en Producción (Render).
- * Utiliza enrutamiento interno para optimizar latencia y seguridad.
+ * fecha: 14/12/2026
+ * descripción: DataSource de PostgreSQL. Los datos de conexión se leen de las variables de entorno
+ * DB_URL, DB_USER y DB_PASSWORD (configuradas en Render), así la contraseña no queda en el código.
+ * WildFly reemplaza las expresiones ${env.*} porque el Dockerfile activa annotation-property-replacement.
  */
 package com.taller.satee_backend.config;
 
@@ -12,9 +13,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 @DataSourceDefinition(
         name = "java:global/PostgresDS",
         className = "org.postgresql.ds.PGSimpleDataSource",
-        url = "jdbc:postgresql://dpg-d6ii1ds50q8c73b5gtfg-a:5432/satee_db",
-        user = "satee_db_user",
-        password = "SXzoI9Cm2zAKZRDsiFNjOLnoNsVpbtjD"
+        url = "${env.DB_URL}",
+        user = "${env.DB_USER}",
+        password = "${env.DB_PASSWORD}"
 )
 @ApplicationScoped
 public class DatabaseConfig {

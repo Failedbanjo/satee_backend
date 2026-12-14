@@ -1,18 +1,27 @@
 /**
  * autor: Alexis Jair Patiño Cisneros
- * fecha: 03/03/2026
- * descripción: Controlador de equipos con cobro dinámico, inventario y Fast-Track para instalaciones.
+ * fecha: 14/12/2026
+ * descripción: Endpoints de órdenes de trabajo: ingreso, instalaciones, diagnóstico y consultas.
  */
 package com.taller.satee_backend.controller;
 
-import com.taller.satee_backend.dao.EquipoDAO;
-import com.taller.satee_backend.dao.RepuestoDAO;
-import com.taller.satee_backend.dao.HistorialRepuestoDAO;
+import com.taller.satee_backend.dto.DiagnosticoRequest;
+import com.taller.satee_backend.dto.MensajeResponse;
 import com.taller.satee_backend.model.Equipo;
-import com.taller.satee_backend.model.Repuesto;
 import com.taller.satee_backend.model.HistorialRepuesto;
+import com.taller.satee_backend.security.UsuarioSesion;
+import com.taller.satee_backend.service.EquipoService;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
@@ -23,119 +32,45 @@ import java.util.List;
 public class EquipoResource {
 
     @Inject
-    private EquipoDAO dao;
+    private EquipoService equipoService;
 
-    @Inject
-    private RepuestoDAO repuestoDAO;
-
-    @Inject
-    private HistorialRepuestoDAO historialDAO;
-
-    public static class DiagnosticoReq {
-        public Equipo equipo;
-        public Integer idRepuesto;
-        public Integer cantidad;
-    }
+    @Context
+    private HttpServletRequest request;
 
     @POST
-    public Response registrarEquipo(Equipo nuevoEquipo) {
-        try {
-            nuevoEquipo.setEstado("INGRESADO");
-            dao.guardar(nuevoEquipo);
-            return Response.status(Response.Status.CREATED).entity("{\"mensaje\":\"Equipo registrado\"}").build();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + e.getMessage() + "\"}").build();
-        } catch (Exception e) {
-            return Response.serverError().entity("{\"error\":\"Fallo interno\"}").build();
-        }
+    public Response registrarEquipo(Equipo equipo) {
+        equipoService.registrar(equipo);
+        return creado("Equipo registrado");
     }
 
-    // NUEVO: Endpoint Fast-Track para instalaciones (Se salta el taller y va a facturación)
+    /** Instalaciones: se saltan el taller y pasan directo a facturación. */
     @POST
     @Path("/instalacion")
-    public Response registrarInstalacion(DiagnosticoReq req) {
-        try {
-            Equipo e = req.equipo;
-            e.setEstado("REPARADO"); // Estado clave para que aparezca en facturación
-            dao.guardar(e);
-
-            if (req.idRepuesto != null && req.cantidad != null && req.cantidad > 0) {
-                Repuesto repuesto = repuestoDAO.buscarPorId(req.idRepuesto);
-                if (repuesto != null) {
-                    double totalRepuestos = repuesto.getPrecioPublico() * req.cantidad;
-                    e.setCostoAproximado(e.getCostoAproximado() + totalRepuestos);
-                    repuestoDAO.restarStock(req.idRepuesto, req.cantidad);
-
-                    HistorialRepuesto historial = new HistorialRepuesto();
-                    historial.setEquipoId(e.getId());
-                    historial.setNombreRepuesto(repuesto.getNombreRepuesto());
-                    historial.setCantidad(req.cantidad);
-                    historial.setPrecioUnitario(repuesto.getPrecioPublico());
-                    historial.setSubtotal(totalRepuestos);
-                    historialDAO.guardar(historial);
-                }
-            }
-            dao.actualizar(e);
-            return Response.status(Response.Status.CREATED).entity("{\"mensaje\":\"Instalación registrada\"}").build();
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + ex.getMessage() + "\"}").build();
-        } catch (Exception ex) {
-            return Response.serverError().entity("{\"error\":\"Fallo interno al registrar instalación\"}").build();
-        }
+    public Response registrarInstalacion(DiagnosticoRequest solicitud) {
+        equipoService.registrarInstalacion(solicitud);
+        return creado("Instalación registrada");
     }
 
+    /** Los parámetros "rol" y "tecnico" se aceptan por compatibilidad, pero se toman del token. */
     @GET
-    public Response listarEquipos(@QueryParam("modo") String modo, @QueryParam("tecnico") String tecnico,
-                                  @QueryParam("rol") String rol, @QueryParam("q") String q) {
-        try {
-            List<Equipo> lista;
-            if (q != null && !q.trim().isEmpty()) {
-                lista = dao.buscarEquipos(q, rol, tecnico);
-            } else {
-                lista = ("PROPIETARIO".equals(rol) && !"personal".equals(modo)) ? dao.obtenerTodos() : dao.obtenerPorTecnico(tecnico);
-            }
-            return Response.ok(lista).build();
-        } catch (Exception e) {
-            return Response.serverError().build();
-        }
+    public List<Equipo> listarEquipos(@QueryParam("modo") String modo, @QueryParam("q") String busqueda) {
+        return equipoService.listar(modo, busqueda, UsuarioSesion.desde(request));
     }
 
     @GET
     @Path("/{id}/repuestos")
-    public Response obtenerRepuestosUsados(@PathParam("id") int equipoId) {
-        return Response.ok(historialDAO.buscarPorEquipo(equipoId)).build();
+    public List<HistorialRepuesto> obtenerRepuestosUsados(@PathParam("id") int equipoId) {
+        return equipoService.obtenerRepuestosUsados(equipoId);
     }
 
     @PUT
     @Path("/{id}/diagnostico")
-    public Response actualizarDiagnostico(@PathParam("id") int id, DiagnosticoReq req) {
-        try {
-            Equipo e = req.equipo;
-            e.setId(id);
+    public MensajeResponse actualizarDiagnostico(@PathParam("id") int id, DiagnosticoRequest solicitud) {
+        equipoService.actualizarDiagnostico(id, solicitud);
+        return new MensajeResponse("Expediente actualizado");
+    }
 
-            if (req.idRepuesto != null && req.cantidad != null && req.cantidad > 0) {
-                Repuesto repuesto = repuestoDAO.buscarPorId(req.idRepuesto);
-                if (repuesto != null) {
-                    double totalRepuestos = repuesto.getPrecioPublico() * req.cantidad;
-                    e.setCostoAproximado(e.getCostoAproximado() + totalRepuestos);
-                    repuestoDAO.restarStock(req.idRepuesto, req.cantidad);
-
-                    HistorialRepuesto historial = new HistorialRepuesto();
-                    historial.setEquipoId(e.getId());
-                    historial.setNombreRepuesto(repuesto.getNombreRepuesto());
-                    historial.setCantidad(req.cantidad);
-                    historial.setPrecioUnitario(repuesto.getPrecioPublico());
-                    historial.setSubtotal(totalRepuestos);
-                    historialDAO.guardar(historial);
-                }
-            }
-
-            dao.actualizar(e);
-            return Response.ok("{\"mensaje\":\"Expediente actualizado\"}").build();
-        } catch (IllegalStateException ex) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("{\"error\":\"" + ex.getMessage() + "\"}").build();
-        } catch (Exception ex) {
-            return Response.serverError().entity("{\"error\":\"Fallo al procesar diagnóstico.\"}").build();
-        }
+    private static Response creado(String mensaje) {
+        return Response.status(Response.Status.CREATED).entity(new MensajeResponse(mensaje)).build();
     }
 }

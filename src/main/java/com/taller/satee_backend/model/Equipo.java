@@ -36,7 +36,7 @@ public class Equipo {
     @NotBlank(message = "El modelo es obligatorio")
     @Column(nullable = false) private String modelo;
 
-    // CORRECCIÓN: El número de serie ahora es opcional y permite repetidos
+    /** Opcional; puede repetirse entre equipos. */
     @Column(name = "serie", nullable = true)
     private String serie;
 
@@ -55,7 +55,7 @@ public class Equipo {
 
     @Column(name = "tecnico_asignado") private String tecnicoAsignado;
 
-    // NUEVO: correo opcional del cliente para enviar el comprobante
+    /** Opcional; se usa para enviar el comprobante al cliente. */
     @Column(name = "correo_cliente") private String correoCliente;
 
     public Equipo() {}
