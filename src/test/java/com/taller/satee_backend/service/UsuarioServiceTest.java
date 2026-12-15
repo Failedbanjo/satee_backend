@@ -38,6 +38,15 @@ class UsuarioServiceTest {
     }
 
     @Test
+    void elEmpleadoNuevoSiempreEsTecnicoAunquePidaSerPropietario() {
+        Usuario intruso = Fakes.usuario("nuevoadmin", "PROPIETARIO", "clave123");
+
+        servicio.registrar(intruso);
+
+        assertEquals("TECNICO", intruso.getRol());
+    }
+
+    @Test
     void rechazaCedulaInvalidaUsuarioRepetidoYClaveCorta() {
         Usuario cedulaMala = Fakes.usuario("t2", "TECNICO", "clave123");
         cedulaMala.setCedula("1234567890");

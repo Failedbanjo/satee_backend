@@ -56,6 +56,9 @@ public class UsuarioService {
         }
 
         nuevo.setId(0);
+        // El único propietario es el dueño del taller: todo empleado nuevo es técnico,
+        // aunque la petición intente enviar otro rol
+        nuevo.setRol(Roles.TECNICO);
         nuevo.setEstado(EstadosUsuario.ACTIVO);
         nuevo.setPassword(PasswordUtil.cifrar(nuevo.getPassword()));
         usuarioDAO.guardar(nuevo);
