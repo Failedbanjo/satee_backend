@@ -28,7 +28,12 @@ function Invocar([string]$Metodo, [string]$Ruta, $Cuerpo = $null) {
         $parametros.ContentType = "application/json; charset=utf-8"
     }
     try {
-        return Invoke-RestMethod @parametros
+        # La respuesta se decodifica a mano en UTF-8: el servidor no indica el charset y
+        # Windows PowerShell 5.1 la leería como Latin-1, dañando las tildes ("AndrÃ©s").
+        $respuesta = Invoke-WebRequest @parametros -UseBasicParsing
+        $texto = [Text.Encoding]::UTF8.GetString($respuesta.RawContentStream.ToArray())
+        if ([string]::IsNullOrWhiteSpace($texto)) { return $null }
+        return $texto | ConvertFrom-Json
     } catch {
         $detalle = $_.ErrorDetails.Message
         throw "Error en $Metodo $Ruta : $($_.Exception.Message) $detalle"
