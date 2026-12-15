@@ -17,19 +17,9 @@ LABEL maintainer="Alexis Jair Patiño Cisneros"
 # Driver de PostgreSQL (se despliega como driver JDBC con el nombre "postgresql.jar")
 COPY --from=compilacion /app/driver/postgresql-42.7.2.jar /opt/jboss/wildfly/standalone/deployments/postgresql.jar
 
-# Memoria: el plan gratis de Render tiene 512 MB y WildFly por defecto permite a Java usar
-# 512 MB de heap + 256 MB de metaspace, por eso Render lo detenía por exceso de memoria.
-# Estos límites dejan el total por debajo de 512 MB. ActiveProcessorCount=2 evita que WildFly
-# cree hilos para los 8 procesadores que ve en el servidor de Render.
-ENV JAVA_OPTS="-Xms64m -Xmx224m -XX:MetaspaceSize=96m -XX:MaxMetaspaceSize=160m \
- -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=32m -Xss512k \
- -XX:+UseSerialGC -XX:ActiveProcessorCount=2 \
- -Djava.net.preferIPv4Stack=true -Djava.awt.headless=true -Djboss.modules.system.pkgs=org.jboss.byteman"
-
 # DataSource del servidor. WildFly lee DB_URL, DB_USER y DB_PASSWORD de las variables de entorno
 # de Render cada vez que arranca, así la contraseña nunca queda en el código.
-# También se limitan las conexiones a la base y los hilos de Undertow para ahorrar memoria.
-RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands='embed-server --std-out=discard,data-source add --name=PostgresDS --jndi-name=java:jboss/datasources/PostgresDS --driver-name=postgresql.jar --connection-url=${env.DB_URL} --user-name=${env.DB_USER} --password=${env.DB_PASSWORD} --min-pool-size=0 --max-pool-size=5,/subsystem=io/worker=default:write-attribute(name=io-threads,value=2),/subsystem=io/worker=default:write-attribute(name=task-max-threads,value=16),stop-embedded-server' \
+RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands='embed-server --std-out=discard,data-source add --name=PostgresDS --jndi-name=java:jboss/datasources/PostgresDS --driver-name=postgresql.jar --connection-url=${env.DB_URL} --user-name=${env.DB_USER} --password=${env.DB_PASSWORD},stop-embedded-server' \
     && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history /opt/jboss/wildfly/standalone/data /opt/jboss/wildfly/standalone/log
 
 COPY --from=compilacion /app/target/satee_backend-1.0-SNAPSHOT.war /opt/jboss/wildfly/standalone/deployments/
